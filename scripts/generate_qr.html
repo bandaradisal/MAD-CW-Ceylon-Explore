@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ceylon Explorer - QR Code Generator for Coursework Demonstration</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FAF9F5; color: #202B2A; margin: 40px; }
+        h1 { color: #087F5B; }
+        .instructions { background: #FFFFFF; border: 1px solid #DDE3E1; padding: 16px 24px; border-radius: 12px; margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .card { background: #FFFFFF; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .card img { width: 180px; height: 180px; margin: 12px 0; }
+        .dest-name { font-weight: bold; font-size: 16px; margin-top: 8px; }
+        .dest-id { font-size: 13px; color: #687572; font-family: monospace; }
+        .scheme { font-size: 11px; color: #148A91; word-break: break-all; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <h1>🇱🇰 Ceylon Explorer — Tourism QR Code Test Suite</h1>
+    <div class="instructions">
+        <h3>Examiner & Viva Testing Instructions</h3>
+        <p>1. Open Ceylon Explorer on your Pixel 7 emulator or Android phone.</p>
+        <p>2. Tap the <strong>QR Guide / Scan QR</strong> button on the Home screen or Discover dashboard.</p>
+        <p>3. Point your camera at any QR code below to immediately open the attraction details page!</p>
+    </div>
+
+    <div class="grid" id="qrGrid"></div>
+
+    <script>
+        const destinations = [
+            { id: "sigiriya", name: "Sigiriya Rock Fortress", category: "Historical Places" },
+            { id: "temple_tooth", name: "Temple of the Sacred Tooth Relic", category: "Religious Places" },
+            { id: "nine_arch_bridge", name: "Nine Arch Bridge (Ella)", category: "Adventure" },
+            { id: "galle_fort", name: "Galle Fort", category: "Historical Places" },
+            { id: "yala_national_park", name: "Yala National Park", category: "Wildlife" },
+            { id: "mirissa_beach", name: "Mirissa Beach", category: "Beaches" },
+            { id: "horton_plains", name: "Horton Plains National Park", category: "Nature" },
+            { id: "nuwara_eliya", name: "Nuwara Eliya Little England", category: "Mountains" },
+            { id: "ambuluwawa_tower", name: "Ambuluwawa Tower", category: "Adventure" },
+            { id: "diyaluma_falls", name: "Diyaluma Falls", category: "Waterfalls" }
+        ];
+
+        const container = document.getElementById('qrGrid');
+        destinations.forEach(dest => {
+            const uri = `ceylonexplorer://destination/${dest.id}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(uri)}`;
+            
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="dest-name">${dest.name}</div>
+                <div class="dest-id">[${dest.category}]</div>
+                <img src="${qrUrl}" alt="${dest.name} QR Code" />
+                <div class="scheme">${uri}</div>
+            `;
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>

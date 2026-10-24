@@ -1,72 +1,67 @@
-
 package com.ceylonexplorer.tourism
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.ceylonexplorer.tourism.core.navigation.Screen
+import com.ceylonexplorer.tourism.ui.navigation.AppNavGraph
 import com.ceylonexplorer.tourism.ui.theme.CeylonExplorerTheme
 
 class MainActivity : ComponentActivity() {
+
+    private var navController: NavHostController? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        val app = application as CeylonExplorerApplication
+        val preferences = app.appContainer.preferences
+
         setContent {
-            CeylonExplorerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    WelcomeScreen(
-                        modifier = Modifier.padding(innerPadding)
+            val userThemePreference by preferences.isDarkTheme.collectAsState(initial = null)
+            val isDark = userThemePreference ?: isSystemInDarkTheme()
+
+            CeylonExplorerTheme(darkTheme = isDark) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val controller = rememberNavController().also { navController = it }
+                    AppNavGraph(
+                        navController = controller,
+                        appContainer = app.appContainer
                     )
                 }
             }
         }
+
+        handleDeepLink(intent)
     }
-}
 
-@Composable
-fun WelcomeScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "🇱🇰",
-            fontSize = 64.sp
-        )
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleDeepLink(intent)
+    }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "Ceylon Explorer",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = "Discover the Beauty of Sri Lanka",
-            fontSize = 18.sp,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Button(onClick = { }) {
-            Text("Explore Sri Lanka")
+    private fun handleDeepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme == "ceylonexplorer" && data.host == "destination") {
+            val destinationId = data.lastPathSegment
+            if (!destinationId.isNullOrBlank()) {
+                navController?.navigate(Screen.DestinationDetail.createRoute(destinationId))
+            }
         }
     }
 }
