@@ -69,8 +69,17 @@ fun TripPlannerScreen(
     val state by viewModel.plannerState.collectAsState()
 
     var showAddStopDialog by remember { mutableStateOf(false) }
+    var hasNavigatedBack by remember { mutableStateOf(false) }
+
+    fun navigateBackSafely() {
+        if (!hasNavigatedBack) {
+            hasNavigatedBack = true
+            onNavigateBack()
+        }
+    }
 
     LaunchedEffect(tripId) {
+        hasNavigatedBack = false
         if (!tripId.isNullOrBlank()) {
             viewModel.loadTripForEditing(tripId)
         } else {
@@ -78,9 +87,15 @@ fun TripPlannerScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        viewModel.saveEvent.collect {
+            navigateBackSafely()
+        }
+    }
+
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) {
-            onNavigateBack()
+            navigateBackSafely()
         }
     }
 
@@ -371,7 +386,7 @@ fun TripPlannerScreen(
 
             // Save Trip Button
             PrimaryButton(
-                text = if (tripId.isNullOrBlank()) "Save Itinerary" else "Update Itinerary",
+                text = "Save Itinerary",
                 onClick = { viewModel.saveTrip(tripId) },
                 isLoading = state.isLoading
             )

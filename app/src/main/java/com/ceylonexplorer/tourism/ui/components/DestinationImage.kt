@@ -1,5 +1,6 @@
 package com.ceylonexplorer.tourism.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,10 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.ceylonexplorer.tourism.core.utils.DestinationImageResolver
 
 @Composable
 fun DestinationImage(
@@ -35,9 +38,14 @@ fun DestinationImage(
     category: String,
     destinationName: String,
     modifier: Modifier = Modifier,
+    destinationId: String? = null,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    // Curated nature & heritage gradients matching category
+    // Check for bundled offline photograph first
+    val localDrawableRes = DestinationImageResolver.getDrawableForDestination(imageRef)
+        ?: DestinationImageResolver.getDrawableForDestination(destinationId)
+
+    // Curated nature & heritage gradients matching category (used as placeholder/backdrop)
     val gradient = when (category) {
         "Beaches" -> Brush.verticalGradient(
             listOf(Color(0xFF0077B6), Color(0xFF0096C7), Color(0xFF48CAE4), Color(0xFFE9C46A))
@@ -80,39 +88,52 @@ fun DestinationImage(
         modifier = modifier.background(gradient),
         contentAlignment = Alignment.Center
     ) {
-        // If imageRef looks like a web URL, attempt Coil loading
-        if (imageRef.startsWith("http://") || imageRef.startsWith("https://") || imageRef.startsWith("file://") || imageRef.startsWith("content://")) {
-            AsyncImage(
-                model = imageRef,
-                contentDescription = destinationName,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = contentScale
-            )
-        } else {
-            // Elegant illustrated aesthetic backdrop
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = categoryIcon,
-                    contentDescription = category,
-                    modifier = Modifier.size(64.dp),
-                    tint = Color.White.copy(alpha = 0.85f)
+        when {
+            // Priority 1: High-resolution bundled authentic local photo (100% offline, zero latency)
+            localDrawableRes != null -> {
+                Image(
+                    painter = painterResource(id = localDrawableRes),
+                    contentDescription = destinationName,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale
                 )
-
-                Text(
-                    text = category.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.9f),
-                    letterSpacing = 2.sp,
+            }
+            // Priority 2: Remote URL via Coil
+            imageRef.startsWith("http://") || imageRef.startsWith("https://") ||
+            imageRef.startsWith("file://") || imageRef.startsWith("content://") -> {
+                AsyncImage(
+                    model = imageRef,
+                    contentDescription = destinationName,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale
+                )
+            }
+            // Priority 3: Elegant illustrated aesthetic backdrop
+            else -> {
+                Box(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp)
-                )
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = categoryIcon,
+                        contentDescription = category,
+                        modifier = Modifier.size(64.dp),
+                        tint = Color.White.copy(alpha = 0.85f)
+                    )
+
+                    Text(
+                        text = category.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.9f),
+                        letterSpacing = 2.sp,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 8.dp)
+                    )
+                }
             }
         }
     }

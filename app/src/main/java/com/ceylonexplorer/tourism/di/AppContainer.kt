@@ -10,14 +10,18 @@ import com.ceylonexplorer.tourism.data.remote.firebase.FirebaseAuthManager
 import com.ceylonexplorer.tourism.data.remote.firebase.FirebaseStorageManager
 import com.ceylonexplorer.tourism.data.remote.firebase.FirestoreManager
 import com.ceylonexplorer.tourism.data.repository.AuthRepositoryImpl
+import com.ceylonexplorer.tourism.data.repository.BudgetRepositoryImpl
 import com.ceylonexplorer.tourism.data.repository.DestinationRepositoryImpl
+import com.ceylonexplorer.tourism.data.repository.FacilityRepositoryImpl
 import com.ceylonexplorer.tourism.data.repository.FavoriteRepositoryImpl
 import com.ceylonexplorer.tourism.data.repository.JournalRepositoryImpl
 import com.ceylonexplorer.tourism.data.repository.TripRepositoryImpl
 import com.ceylonexplorer.tourism.data.repository.WeatherRepositoryImpl
 import com.ceylonexplorer.tourism.data.sync.SyncManager
 import com.ceylonexplorer.tourism.domain.repository.AuthRepository
+import com.ceylonexplorer.tourism.domain.repository.BudgetRepository
 import com.ceylonexplorer.tourism.domain.repository.DestinationRepository
+import com.ceylonexplorer.tourism.domain.repository.FacilityRepository
 import com.ceylonexplorer.tourism.domain.repository.FavoriteRepository
 import com.ceylonexplorer.tourism.domain.repository.JournalRepository
 import com.ceylonexplorer.tourism.domain.repository.TripRepository
@@ -35,6 +39,8 @@ interface AppContainer {
     val journalRepository: JournalRepository
     val weatherRepository: WeatherRepository
     val authRepository: AuthRepository
+    val budgetRepository: BudgetRepository
+    val facilityRepository: FacilityRepository
     val syncManager: SyncManager
 }
 
@@ -90,7 +96,9 @@ class DefaultAppContainer(override val context: Context) : AppContainer {
             tripStopDao = database.tripStopDao(),
             destinationDao = database.destinationDao(),
             syncQueueDao = database.syncQueueDao(),
-            firestoreManager = firestoreManager
+            firestoreManager = firestoreManager,
+            database = database,
+            syncScheduler = { syncManager.scheduleImmediateSync() }
         )
     }
 
@@ -116,13 +124,32 @@ class DefaultAppContainer(override val context: Context) : AppContainer {
         )
     }
 
+    override val budgetRepository: BudgetRepository by lazy {
+        BudgetRepositoryImpl(
+            budgetDao = database.budgetDao(),
+            tripDao = database.tripDao(),
+            destinationDao = database.destinationDao(),
+            firestoreManager = firestoreManager,
+            syncScheduler = { syncManager.scheduleImmediateSync() }
+        )
+    }
+
+    override val facilityRepository: FacilityRepository by lazy {
+        FacilityRepositoryImpl(
+            facilityDao = database.facilityDao(),
+            firestoreManager = firestoreManager
+        )
+    }
+
     override val syncManager: SyncManager by lazy {
         SyncManager(
             context = context,
             destinationRepository = destinationRepository,
             favoriteRepository = favoriteRepository,
             tripRepository = tripRepository,
-            journalRepository = journalRepository
+            journalRepository = journalRepository,
+            budgetRepository = budgetRepository,
+            facilityRepository = facilityRepository
         )
     }
 }

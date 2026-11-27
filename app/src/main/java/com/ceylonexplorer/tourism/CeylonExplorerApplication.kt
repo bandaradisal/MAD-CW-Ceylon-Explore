@@ -20,11 +20,15 @@ class CeylonExplorerApplication : Application() {
         super.onCreate()
         appContainer = DefaultAppContainer(this)
 
-        // Prepopulate Room database with Sri Lanka destination seed data
+        // Prepopulate Room database with Sri Lanka destination and facility seed data
         applicationScope.launch {
             SeedDataImporter.seedDestinationsIfEmpty(
                 this@CeylonExplorerApplication,
                 appContainer.database.destinationDao()
+            )
+            SeedDataImporter.seedFacilitiesIfEmpty(
+                this@CeylonExplorerApplication,
+                appContainer.database.facilityDao()
             )
             // Schedule background synchronization worker
             appContainer.syncManager.schedulePeriodicSync()

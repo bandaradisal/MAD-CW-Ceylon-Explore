@@ -29,9 +29,12 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Hotel
+import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -79,7 +82,8 @@ fun DestinationDetailScreen(
     destinationId: String,
     viewModel: DestinationDetailViewModel,
     onNavigateBack: () -> Unit,
-    onNavigateToMapView: (lat: Double, lon: Double, title: String) -> Unit
+    onNavigateToMapView: (lat: Double, lon: Double, title: String) -> Unit,
+    onNavigateToFacilities: (destinationId: String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -131,6 +135,7 @@ fun DestinationDetailScreen(
                         imageRef = destination.imageReference,
                         category = destination.category,
                         destinationName = destination.name,
+                        destinationId = destination.id,
                         modifier = Modifier.fillMaxSize()
                     )
 
@@ -316,6 +321,72 @@ fun DestinationDetailScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Tourist Facilities & Nearby Essential Services Card
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Nearby Tourist Facilities",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                TextButton(onClick = { onNavigateToFacilities(destination.id) }) {
+                                    Text("View All", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            Text(
+                                text = "Emergency hospitals, hotels, restaurants, ATMs & fuel stations nearby",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = { onNavigateToFacilities(destination.id) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(imageVector = Icons.Default.LocalHospital, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color(0xFFD32F2F))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Hospital", fontSize = 12.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { onNavigateToFacilities(destination.id) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(imageVector = Icons.Default.Hotel, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Hotels", fontSize = 12.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { onNavigateToFacilities(destination.id) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Icon(imageVector = Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Dining", fontSize = 12.sp)
+                                }
                             }
                         }
                     }

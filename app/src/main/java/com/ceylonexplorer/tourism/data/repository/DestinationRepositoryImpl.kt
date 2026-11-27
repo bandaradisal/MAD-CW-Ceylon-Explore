@@ -18,6 +18,12 @@ class DestinationRepositoryImpl(
 ) : DestinationRepository {
 
     override fun getAllDestinations(): Flow<List<Destination>> {
+        return destinationDao.getPublishedDestinations().map { entities ->
+            entities.map { it.toDomainModel() }
+        }
+    }
+
+    override fun getAllDestinationsAdmin(): Flow<List<Destination>> {
         return destinationDao.getAllDestinations().map { entities ->
             entities.map { it.toDomainModel() }
         }
@@ -47,7 +53,7 @@ class DestinationRepositoryImpl(
     }
 
     override fun getNearbyDestinations(latitude: Double, longitude: Double): Flow<List<Destination>> {
-        return destinationDao.getAllDestinations().map { entities ->
+        return destinationDao.getPublishedDestinations().map { entities ->
             entities.map { entity ->
                 val distance = HaversineDistance.calculateDistanceKm(
                     latitude, longitude,
@@ -69,6 +75,27 @@ class DestinationRepositoryImpl(
             }
             is Resource.Error -> Resource.Error(result.message)
             Resource.Loading -> Resource.Loading
+        }
+    }
+
+    override suspend fun saveDestination(destination: Destination): Resource<Unit> {
+        val entity = DestinationEntity.fromDomainModel(destination)
+        destinationDao.insertDestination(entity)
+        return firestoreManager.saveDestination(destination)
+    }
+
+    override suspend fun deleteDestination(destinationId: String): Resource<Unit> {
+        destinationDao.deleteDestinationById(destinationId)
+        return firestoreManager.deleteDestination(destinationId)
+    }
+
+    override suspend fun setPublishedStatus(destinationId: String, isPublished: Boolean): Resource<Unit> {
+        destinationDao.updatePublishedStatus(destinationId, isPublished)
+        val entity = destinationDao.getDestinationByIdSync(destinationId)
+        return if (entity != null) {
+            firestoreManager.saveDestination(entity.toDomainModel())
+        } else {
+            Resource.Success(Unit)
         }
     }
 }

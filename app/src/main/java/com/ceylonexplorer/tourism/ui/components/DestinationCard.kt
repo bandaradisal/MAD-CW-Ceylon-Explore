@@ -114,6 +114,7 @@ private fun VerticalDestinationCard(
                     imageRef = destination.imageReference,
                     category = destination.category,
                     destinationName = destination.name,
+                    destinationId = destination.id,
                     modifier = Modifier.fillMaxWidth().height(180.dp)
                 )
 
@@ -234,6 +235,7 @@ private fun HorizontalDestinationCard(
                     imageRef = destination.imageReference,
                     category = destination.category,
                     destinationName = destination.name,
+                    destinationId = destination.id,
                     modifier = Modifier.fillMaxSize()
                 )
             }

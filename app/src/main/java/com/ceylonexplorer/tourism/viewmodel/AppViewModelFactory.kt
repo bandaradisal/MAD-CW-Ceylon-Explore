@@ -88,6 +88,26 @@ class AppViewModelFactory(
                     authRepository = appContainer.authRepository
                 ) as T
             }
+            modelClass.isAssignableFrom(BudgetViewModel::class.java) -> {
+                BudgetViewModel(
+                    budgetRepository = appContainer.budgetRepository,
+                    tripRepository = appContainer.tripRepository,
+                    authRepository = appContainer.authRepository
+                ) as T
+            }
+            modelClass.isAssignableFrom(TouristFacilitiesViewModel::class.java) -> {
+                TouristFacilitiesViewModel(
+                    facilityRepository = appContainer.facilityRepository,
+                    destinationRepository = appContainer.destinationRepository,
+                    locationClient = appContainer.locationClient
+                ) as T
+            }
+            modelClass.isAssignableFrom(DestinationManagementViewModel::class.java) -> {
+                DestinationManagementViewModel(
+                    destinationRepository = appContainer.destinationRepository,
+                    authRepository = appContainer.authRepository
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

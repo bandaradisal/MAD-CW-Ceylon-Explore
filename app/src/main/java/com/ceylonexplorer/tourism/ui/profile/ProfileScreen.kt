@@ -18,11 +18,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.CardTravel
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -66,7 +68,9 @@ fun ProfileScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToJournalList: () -> Unit,
-    onNavigateToTab: (String) -> Unit
+    onNavigateToTab: (String) -> Unit,
+    onNavigateToFacilities: () -> Unit = {},
+    onNavigateToAdmin: () -> Unit = {}
 ) {
     val user by viewModel.userProfile.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
@@ -274,6 +278,18 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
+                    ProfileMenuItem(
+                        title = "Tourist Facilities & Services",
+                        subtitle = "Find emergency services, hotels, ATMs, and fuel",
+                        icon = Icons.Default.LocalHospital,
+                        onClick = onNavigateToFacilities
+                    )
+                    ProfileMenuItem(
+                        title = "Destination Manager (Admin)",
+                        subtitle = "Create, edit, publish, and delete tourist attractions",
+                        icon = Icons.Default.AdminPanelSettings,
+                        onClick = onNavigateToAdmin
+                    )
                     ProfileMenuItem(
                         title = "Travel Memories & Photos",
                         subtitle = "View your personal offline travel journal",

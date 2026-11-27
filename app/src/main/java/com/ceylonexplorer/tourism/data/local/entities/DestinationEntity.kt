@@ -19,7 +19,10 @@ data class DestinationEntity(
     val imageReference: String,
     val featured: Boolean,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val isPublished: Boolean = true,
+    val entryFee: String = "",
+    val openingHours: String = ""
 ) {
     fun toDomainModel(isFavorite: Boolean = false, distanceKm: Double? = null): Destination {
         val highlightList = highlights.split("||")
@@ -41,7 +44,10 @@ data class DestinationEntity(
             createdAt = createdAt,
             updatedAt = updatedAt,
             isFavorite = isFavorite,
-            distanceKm = distanceKm
+            distanceKm = distanceKm,
+            isPublished = isPublished,
+            entryFee = entryFee,
+            openingHours = openingHours
         )
     }
 
@@ -60,7 +66,10 @@ data class DestinationEntity(
                 imageReference = domain.imageReference,
                 featured = domain.featured,
                 createdAt = domain.createdAt,
-                updatedAt = domain.updatedAt
+                updatedAt = domain.updatedAt,
+                isPublished = domain.isPublished,
+                entryFee = domain.entryFee,
+                openingHours = domain.openingHours
             )
         }
     }

@@ -27,12 +27,18 @@ import com.ceylonexplorer.tourism.ui.qr.QRScannerScreen
 import com.ceylonexplorer.tourism.ui.search.SearchScreen
 import com.ceylonexplorer.tourism.ui.settings.SettingsScreen
 import com.ceylonexplorer.tourism.ui.splash.SplashScreen
+import com.ceylonexplorer.tourism.ui.admin.AddEditDestinationScreen
+import com.ceylonexplorer.tourism.ui.admin.DestinationManagementScreen
+import com.ceylonexplorer.tourism.ui.facilities.TouristFacilitiesScreen
 import com.ceylonexplorer.tourism.ui.trips.MyTripsScreen
+import com.ceylonexplorer.tourism.ui.trips.TripBudgetScreen
 import com.ceylonexplorer.tourism.ui.trips.TripDetailScreen
 import com.ceylonexplorer.tourism.ui.trips.TripPlannerScreen
 import com.ceylonexplorer.tourism.viewmodel.AppViewModelFactory
 import com.ceylonexplorer.tourism.viewmodel.AuthViewModel
+import com.ceylonexplorer.tourism.viewmodel.BudgetViewModel
 import com.ceylonexplorer.tourism.viewmodel.DestinationDetailViewModel
+import com.ceylonexplorer.tourism.viewmodel.DestinationManagementViewModel
 import com.ceylonexplorer.tourism.viewmodel.FavoritesViewModel
 import com.ceylonexplorer.tourism.viewmodel.HomeViewModel
 import com.ceylonexplorer.tourism.viewmodel.JournalViewModel
@@ -42,6 +48,7 @@ import com.ceylonexplorer.tourism.viewmodel.ProfileViewModel
 import com.ceylonexplorer.tourism.viewmodel.SearchViewModel
 import com.ceylonexplorer.tourism.viewmodel.SettingsViewModel
 import com.ceylonexplorer.tourism.viewmodel.SplashViewModel
+import com.ceylonexplorer.tourism.viewmodel.TouristFacilitiesViewModel
 import com.ceylonexplorer.tourism.viewmodel.TripViewModel
 
 @Composable
@@ -180,6 +187,9 @@ fun AppNavGraph(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToMapView = { lat, lon, title ->
                     navController.navigate(Screen.MapView.createRoute(lat, lon, title))
+                },
+                onNavigateToFacilities = { destId ->
+                    navController.navigate(Screen.TouristFacilities.createRoute(destId = destId))
                 }
             )
         }
@@ -263,7 +273,24 @@ fun AppNavGraph(
                 },
                 onNavigateToDestination = { destId ->
                     navController.navigate(Screen.DestinationDetail.createRoute(destId))
+                },
+                onNavigateToBudget = { id ->
+                    navController.navigate(Screen.TripBudget.createRoute(id))
                 }
+            )
+        }
+
+        // SCREEN 10c: Smart Trip Budget Planner
+        composable(
+            route = Screen.TripBudget.route,
+            arguments = listOf(navArgument("tripId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val tripId = backStackEntry.arguments?.getString("tripId") ?: ""
+            val budgetViewModel: BudgetViewModel = viewModel(factory = factory)
+            TripBudgetScreen(
+                tripId = tripId,
+                viewModel = budgetViewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 
@@ -390,6 +417,12 @@ fun AppNavGraph(
                 onNavigateToJournalList = {
                     navController.navigate(Screen.JournalList.route)
                 },
+                onNavigateToFacilities = {
+                    navController.navigate(Screen.TouristFacilities.createRoute())
+                },
+                onNavigateToAdmin = {
+                    navController.navigate(Screen.AdminDestinationManagement.route)
+                },
                 onNavigateToTab = { route ->
                     navController.navigate(route) {
                         popUpTo(Screen.Home.route) { saveState = true }
@@ -400,7 +433,69 @@ fun AppNavGraph(
             )
         }
 
-        // SCREEN 17: Settings & About
+        // SCREEN 17: Tourist Facilities & Essential Services
+        composable(
+            route = Screen.TouristFacilities.route,
+            arguments = listOf(
+                navArgument("destId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("category") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val destId = backStackEntry.arguments?.getString("destId")
+            val category = backStackEntry.arguments?.getString("category")
+            val facilitiesViewModel: TouristFacilitiesViewModel = viewModel(factory = factory)
+            TouristFacilitiesScreen(
+                destinationId = destId,
+                initialCategoryName = category,
+                viewModel = facilitiesViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // SCREEN 18: Administrator Destination Management
+        composable(Screen.AdminDestinationManagement.route) {
+            val adminViewModel: DestinationManagementViewModel = viewModel(factory = factory)
+            DestinationManagementScreen(
+                viewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToAddDestination = {
+                    navController.navigate(Screen.AdminAddEditDestination.createRoute(null))
+                },
+                onNavigateToEditDestination = { id ->
+                    navController.navigate(Screen.AdminAddEditDestination.createRoute(id))
+                }
+            )
+        }
+
+        // SCREEN 19: Administrator Add / Edit Destination
+        composable(
+            route = Screen.AdminAddEditDestination.route,
+            arguments = listOf(
+                navArgument("destId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val destId = backStackEntry.arguments?.getString("destId")
+            val adminViewModel: DestinationManagementViewModel = viewModel(factory = factory)
+            AddEditDestinationScreen(
+                destinationId = destId,
+                viewModel = adminViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // SCREEN 20: Settings & About
         composable(Screen.Settings.route) {
             val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
             SettingsScreen(

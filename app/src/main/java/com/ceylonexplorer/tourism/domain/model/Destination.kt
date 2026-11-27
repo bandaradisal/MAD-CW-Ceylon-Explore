@@ -15,5 +15,8 @@ data class Destination(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     val isFavorite: Boolean = false,
-    val distanceKm: Double? = null
+    val distanceKm: Double? = null,
+    val isPublished: Boolean = true,
+    val entryFee: String = "",
+    val openingHours: String = ""
 )

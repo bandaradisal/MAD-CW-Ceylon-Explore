@@ -19,6 +19,9 @@ interface DestinationDao {
     @Query("SELECT * FROM destinations ORDER BY name ASC")
     fun getAllDestinations(): Flow<List<DestinationEntity>>
 
+    @Query("SELECT * FROM destinations WHERE isPublished = 1 ORDER BY name ASC")
+    fun getPublishedDestinations(): Flow<List<DestinationEntity>>
+
     @Query("SELECT * FROM destinations WHERE id = :id LIMIT 1")
     fun getDestinationById(id: String): Flow<DestinationEntity?>
 
@@ -33,12 +36,18 @@ interface DestinationDao {
     """)
     fun searchDestinations(query: String, category: String?): Flow<List<DestinationEntity>>
 
-    @Query("SELECT * FROM destinations WHERE featured = 1 ORDER BY name ASC")
+    @Query("SELECT * FROM destinations WHERE featured = 1 AND isPublished = 1 ORDER BY name ASC")
     fun getFeaturedDestinations(): Flow<List<DestinationEntity>>
 
-    @Query("SELECT * FROM destinations WHERE category = :category ORDER BY name ASC")
+    @Query("SELECT * FROM destinations WHERE category = :category AND isPublished = 1 ORDER BY name ASC")
     fun getDestinationsByCategory(category: String): Flow<List<DestinationEntity>>
 
     @Query("SELECT COUNT(*) FROM destinations")
     suspend fun countDestinations(): Int
+
+    @Query("DELETE FROM destinations WHERE id = :id")
+    suspend fun deleteDestinationById(id: String): Int
+
+    @Query("UPDATE destinations SET isPublished = :isPublished, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun updatePublishedStatus(id: String, isPublished: Boolean, updatedAt: Long = System.currentTimeMillis()): Int
 }
