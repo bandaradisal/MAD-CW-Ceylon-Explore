@@ -36,6 +36,7 @@ sealed class Screen(val route: String) {
             return if (query.isEmpty()) "tourist_facilities" else "tourist_facilities?$query"
         }
     }
+    data object AiTravelAssistant : Screen("ai_travel_assistant")
     data object AdminDestinationManagement : Screen("admin_destinations")
     data object AdminAddEditDestination : Screen("admin_add_edit_destination?destId={destId}") {
         fun createRoute(destId: String? = null): String =

@@ -80,6 +80,9 @@ dependencies {
     // ML Kit Barcode
     implementation(libs.mlkit.barcode)
 
+    // ML Kit GenAI
+    implementation(libs.mlkit.genai.prompt)
+
     // Play Services Location
     implementation(libs.play.services.location)
 
@@ -117,4 +120,11 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
+        force("org.jetbrains.kotlin:kotlin-stdlib-common:2.2.10")
+    }
 }

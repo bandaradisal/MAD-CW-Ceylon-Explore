@@ -44,4 +44,9 @@ class WeatherRepositoryImpl : WeatherRepository {
             }
         }
     }.flowOn(Dispatchers.IO)
+
+    override fun clearCache(): Boolean {
+        cache.clear()
+        return true
+    }
 }

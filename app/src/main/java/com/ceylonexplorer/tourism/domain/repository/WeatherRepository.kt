@@ -6,4 +6,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface WeatherRepository {
     fun getWeatherForLocation(latitude: Double, longitude: Double): Flow<Resource<WeatherInfo>>
+    fun clearCache(): Boolean
 }

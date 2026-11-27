@@ -108,6 +108,9 @@ class AppViewModelFactory(
                     authRepository = appContainer.authRepository
                 ) as T
             }
+            modelClass.isAssignableFrom(AiTravelAssistantViewModel::class.java) -> {
+                AiTravelAssistantViewModel() as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

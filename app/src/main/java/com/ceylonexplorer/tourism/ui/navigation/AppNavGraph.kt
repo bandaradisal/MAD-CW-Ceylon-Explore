@@ -29,12 +29,14 @@ import com.ceylonexplorer.tourism.ui.settings.SettingsScreen
 import com.ceylonexplorer.tourism.ui.splash.SplashScreen
 import com.ceylonexplorer.tourism.ui.admin.AddEditDestinationScreen
 import com.ceylonexplorer.tourism.ui.admin.DestinationManagementScreen
+import com.ceylonexplorer.tourism.ui.ai.AiTravelAssistantScreen
 import com.ceylonexplorer.tourism.ui.facilities.TouristFacilitiesScreen
 import com.ceylonexplorer.tourism.ui.trips.MyTripsScreen
 import com.ceylonexplorer.tourism.ui.trips.TripBudgetScreen
 import com.ceylonexplorer.tourism.ui.trips.TripDetailScreen
 import com.ceylonexplorer.tourism.ui.trips.TripPlannerScreen
 import com.ceylonexplorer.tourism.viewmodel.AppViewModelFactory
+import com.ceylonexplorer.tourism.viewmodel.AiTravelAssistantViewModel
 import com.ceylonexplorer.tourism.viewmodel.AuthViewModel
 import com.ceylonexplorer.tourism.viewmodel.BudgetViewModel
 import com.ceylonexplorer.tourism.viewmodel.DestinationDetailViewModel
@@ -240,6 +242,9 @@ fun AppNavGraph(
                 viewModel = tripViewModel,
                 onNavigateToCreateTrip = {
                     navController.navigate(Screen.TripPlanner.createRoute(null))
+                },
+                onNavigateToAiAssistant = {
+                    navController.navigate(Screen.AiTravelAssistant.route)
                 },
                 onNavigateToEditTrip = { tripId ->
                     navController.navigate(Screen.TripPlanner.createRoute(tripId))
@@ -506,6 +511,15 @@ fun AppNavGraph(
                         popUpTo(Screen.Home.route) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        // SCREEN 21: AI Travel Assistant
+        composable(Screen.AiTravelAssistant.route) {
+            val aiViewModel: AiTravelAssistantViewModel = viewModel(factory = factory)
+            AiTravelAssistantScreen(
+                viewModel = aiViewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
