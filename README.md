@@ -122,8 +122,15 @@ CeylonExplorer/
 
 ## 7. Author & Coursework Details
 
-- **Student Name:** D. P. Bandara
-- **Student ID / Registration:** HNDSE MAD CW Deliverable
-- **Institute:** National Institute of Business Management (NIBM)
-- **Module:** Mobile Application Development (MAD)
-- **Year:** 2026
+**MOBILE APPLICATION DEVELOPMENT (MAD)**
+**COURSEWORK SUBMISSION**
+
+**Group Name:** Ceylon Explore
+**Project Name:** Ceylon Explore
+
+**GROUP MEMBERS**
+
+1. R Krishnaram – KAHNDSE261F-013
+2. R M D P Bandara – KAHNDSE261F-024
+3. S M A M Abeysinghe – KAHNDSE261F-026
+4. R Rohith – KAHNDSE261F-030
